@@ -14,10 +14,10 @@ public class MinMaxAI {
 
         // Endgame check
         if (game.isWinner(aiPlayer))
-            return 1000;
+            return 1000+depth;
 
         if (game.isWinner(opponent))
-            return -1000;
+            return -1000-depth;
 
         if (game.isFull())
             return 0;
@@ -103,7 +103,8 @@ public class MinMaxAI {
 
             game.makeMove(move[0], move[1], aiPlayer);
 
-            int score = minMax(game, maxDepth - 1, false, aiPlayer);
+            int score = alphaBeta(game, maxDepth - 1, Integer.MIN_VALUE, Integer.MAX_VALUE, false, aiPlayer);
+
 
             game.undoMove(move[0], move[1]);
 
@@ -115,6 +116,77 @@ public class MinMaxAI {
 
         return bestMove;
     }
+
+
+    private int alphaBeta(Game game,
+                      int depth,
+                      int alpha,
+                      int beta,
+                      boolean isMaximizing,
+                      char aiPlayer) {
+
+    char opponent = (aiPlayer == 'X') ? 'O' : 'X';
+
+    // Terminal
+    if (game.isWinner(aiPlayer))
+        return 1000 + depth;
+
+    if (game.isWinner(opponent))
+        return -1000 - depth;
+
+    if (game.isFull())
+        return 0;
+
+    if (depth == 0)
+        return evaluate(game, aiPlayer);
+
+    // MAX
+    if (isMaximizing) {
+
+        int bestScore = Integer.MIN_VALUE;
+
+        for (int[] move : game.getAvailableMoves()) {
+
+            game.makeMove(move[0], move[1], aiPlayer);
+
+            int score = alphaBeta(game, depth - 1, alpha, beta, false, aiPlayer);
+
+            game.undoMove(move[0], move[1]);
+
+            bestScore = Math.max(bestScore, score);
+            alpha = Math.max(alpha, score);
+
+            if (beta <= alpha)
+                break; // Cutoff
+        }
+
+        return bestScore;
+    }
+
+    // MIN
+    else {
+
+        int bestScore = Integer.MAX_VALUE;
+
+        for (int[] move : game.getAvailableMoves()) {
+
+            game.makeMove(move[0], move[1], opponent);
+
+            int score = alphaBeta(game, depth - 1, alpha, beta, true, aiPlayer);
+
+            game.undoMove(move[0], move[1]);
+
+            bestScore = Math.min(bestScore, score);
+            beta = Math.min(beta, score);
+
+            if (beta <= alpha)
+                break; //Cutoff
+        }
+
+        return bestScore;
+    }
+}
+
 
 
     
